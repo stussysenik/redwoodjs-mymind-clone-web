@@ -109,11 +109,24 @@ export function Feed() {
         }}
       >
         {loading ? (
-          <p style={{ color: "#a3a3a3", fontSize: 14 }}>Loading your mind…</p>
+          <div style={{ display: "flex", justifyContent: "center", paddingTop: 120 }}>
+            <p style={{ color: "#a3a3a3", fontSize: 14, fontWeight: 500 }}>Loading your mind…</p>
+          </div>
         ) : cards.length === 0 ? (
-          <p style={{ color: "#a3a3a3", fontSize: 14 }}>
-            Nothing saved yet. Paste a URL or type a note below.
-          </p>
+          <div style={{ 
+            display: "flex", 
+            flexDirection: "column", 
+            alignItems: "center", 
+            justifyContent: "center", 
+            paddingTop: 160,
+            textAlign: "center" 
+          }}>
+            <div style={{ fontSize: 48, marginBottom: 16 }}>🧠</div>
+            <h3 style={{ fontSize: 20, fontWeight: 600, color: "#171717", marginBottom: 8, letterSpacing: "-0.02em" }}>Your mind is empty</h3>
+            <p style={{ color: "#737373", fontSize: 15, maxWidth: 320, lineHeight: 1.5 }}>
+              Paste a URL or type a note below to start building your personal knowledge base.
+            </p>
+          </div>
         ) : (
           <MasonryGrid>
             {cards.map((card) => (

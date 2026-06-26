@@ -83,20 +83,24 @@ export function useStepFeedback(): StepFeedback {
       try {
         const result = await asyncFn();
 
-        // settling — GSAP eases progress to 1
+        // settling — GSAP timeline ensures deterministic temporal execution
         setState("settling");
-        gsap.to(progressObj.current, {
+        const tl = gsap.timeline({
+          onComplete: () => {
+            setState("done");
+            setProgress(1);
+            doneTimer.current = setTimeout(reset, DONE_HOLD_MS);
+          }
+        });
+
+        tl.to(progressObj.current, {
           value: 1,
           duration: 0.35,
           ease: "power3.out",
           onUpdate: () => setProgress(progressObj.current.value),
         });
-        await new Promise((r) => setTimeout(r, 350));
 
-        // done → auto idle
-        setState("done");
-        setProgress(1);
-        doneTimer.current = setTimeout(reset, DONE_HOLD_MS);
+        await tl; // Temporal execution object manages the wait
         return result;
       } catch (e: unknown) {
         opts.rollback?.();

@@ -1,24 +1,45 @@
-# RedwoodSDK Minimal Starter
+# MyMind Clone
 
-This is the starter project for RedwoodSDK. It's a template designed to get you up and running as quickly as possible.
+## Requirements
+- Node.js & `npm`
+- [Temporal CLI](https://learn.temporal.io/getting_started/typescript/dev_environment/)
 
-Create your new project:
-
-```shell
-npx create-rwsdk my-project-name
-cd my-project-name
-npm install
+## Environment Variables
+Create a `.env` file at the root:
+```env
+SUPABASE_URL=...
+SUPABASE_SERVICE_ROLE_KEY=...
+ZHIPU_API_KEY=...
 ```
 
-## Running the dev server
+## Local Development
 
+Run the following processes concurrently in separate terminal tabs:
+
+**Tab 1: Temporal Server**
+```shell
+temporal server start-dev
+```
+
+**Tab 2: Temporal Worker**
+```shell
+npm run dev:temporal-worker
+```
+
+**Tab 3: Temporal HTTP Trigger**
+```shell
+npm run dev:temporal-server
+```
+
+**Tab 4: Web Application**
 ```shell
 npm run dev
 ```
 
-Point your browser to the URL displayed in the terminal (e.g. `http://localhost:5173/`). You should see the RedwoodSDK welcome page in your browser.
+Open `http://localhost:5173/` in your browser.
 
-## Further Reading
-
-- [RedwoodSDK Documentation](https://docs.rwsdk.com/)
-- [Cloudflare Workers Documentation](https://developers.cloudflare.com/workers)
+## Deployment
+```shell
+npm run release
+```
+*Note: Deploy `src/temporal/worker.ts` and `server.ts` to a Node environment (Render/Railway/AWS).*

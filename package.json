@@ -1,54 +1,18 @@
 {
-  "name": "redwood-mymind-clone-web",
+  "name": "redwood-mymind-clone-web-monorepo",
   "version": "1.0.0",
-  "description": "A bare-bones RedwoodSDK starter",
-  "main": "index.js",
-  "type": "module",
-  "keywords": [],
-  "author": "",
-  "license": "MIT",
   "private": true,
+  "packageManager": "pnpm@11.5.1",
   "scripts": {
-    "build": "vite build",
-    "dev": "vite dev",
-    "dev:init": "rw-scripts dev-init",
-    "preview": "vite preview",
-    "worker:run": "rw-scripts worker-run",
-    "clean": "npm run clean:vite",
-    "clean:vite": "rm -rf ./node_modules/.vite",
-    "release": "rw-scripts ensure-deploy-env && npm run clean && npm run build && wrangler deploy",
-    "generate": "rw-scripts ensure-env && wrangler types --include-runtime false",
-    "check": "npm run generate && npm run types",
-    "types": "tsc"
-  },
-  "dependencies": {
-    "react": "19.2.6",
-    "react-dom": "19.2.6",
-    "react-server-dom-webpack": "19.2.6",
-    "rwsdk": "1.4.1",
-    "@supabase/supabase-js": "^2.49.8",
-    "gsap": "^3.13.0",
-    "d3-force": "^3.0.0",
-    "pixi.js": "^8.6.0",
-    "three": "^0.171.0"
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "oxlint -c .oxlintrc.json"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.33.2",
-    "@cloudflare/workers-types": "4.20260426.1",
-    "@types/node": "~25.6.0",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
-    "typescript": "6.0.3",
-    "vite": "~7.3.5",
-    "wrangler": "4.85.0",
-    "@types/d3-force": "^3.0.10",
-    "@types/three": "^0.171.0"
+    "oxlint": "latest",
+    "turbo": "latest"
   },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "sharp",
-      "workerd"
-    ]
+  "dependencies": {
+    "convex": "^1.42.0"
   }
 }

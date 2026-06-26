@@ -41,40 +41,38 @@ export function StepBadge({
 }) {
   const badgeEl = useRef<HTMLDivElement | null>(null);
   const spinnerEl = useRef<HTMLSpanElement | null>(null);
-  const spinTween = useRef<gsap.core.Tween | null>(null);
-
   useEffect(() => {
-    spinTween.current?.kill();
-    if ((state === "queued" || state === "working") && spinnerEl.current) {
-      spinTween.current = gsap.to(spinnerEl.current, {
-        rotation: 360,
-        duration: 0.9,
-        ease: "none",
-        repeat: -1,
-      });
-    }
-    if (state === "done" && badgeEl.current) {
-      gsap.fromTo(
-        badgeEl.current,
-        { scale: 0.9 },
-        { scale: 1, duration: 0.25, ease: "back.out(2)" },
-      );
-    }
-    if (state === "error" && badgeEl.current) {
-      gsap.fromTo(
-        badgeEl.current,
-        { x: 0 },
-        {
-          x: 0,
-          duration: 0.4,
-          ease: "elastic.out(1,0.4)",
-          keyframes: { x: [0, -6, 6, -4, 4, 0] },
-        },
-      );
-    }
-    return () => {
-      spinTween.current?.kill();
-    };
+    const ctx = gsap.context(() => {
+      if ((state === "queued" || state === "working") && spinnerEl.current) {
+        gsap.to(spinnerEl.current, {
+          rotation: 360,
+          duration: 0.9,
+          ease: "none",
+          repeat: -1,
+        });
+      }
+      if (state === "done" && badgeEl.current) {
+        gsap.fromTo(
+          badgeEl.current,
+          { scale: 0.9 },
+          { scale: 1, duration: 0.25, ease: "back.out(2)" },
+        );
+      }
+      if (state === "error" && badgeEl.current) {
+        gsap.fromTo(
+          badgeEl.current,
+          { x: 0 },
+          {
+            x: 0,
+            duration: 0.4,
+            ease: "elastic.out(1,0.4)",
+            keyframes: { x: [0, -6, 6, -4, 4, 0] },
+          },
+        );
+      }
+    });
+
+    return () => ctx.revert();
   }, [state]);
 
   if (state === "idle") return null;

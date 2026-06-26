@@ -1,0 +1,13 @@
+allowBuilds:
+  '@swc/core': true
+  esbuild: true
+  protobufjs: true
+  sharp: true
+  workerd: true
+  unrs-resolver: true
+  '@parcel/watcher': true
+minimumReleaseAgeExclude:
+  - rwsdk@1.4.1
+packages:
+  - 'apps/*'
+  - 'packages/*'

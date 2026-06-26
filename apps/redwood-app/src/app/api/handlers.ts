@@ -101,20 +101,18 @@ export async function saveCard({ request }: RequestInfo): Promise<Response> {
 
   const cardId = (data as { id: string }).id;
 
-  // Background enrichment — don't await (best effort).
-  enrichCard({ url: body.url, title: body.title, text: body.text, type })
-    .then(async (enriched) => {
-      await db
-        .from("cards")
-        .update({
-          title: enriched.title,
-          content: enriched.summary || body.text,
-          tags: enriched.tags,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", cardId);
-    })
-    .catch(() => {});
+  // Trigger Temporal.io Workflow (Fire and forget from edge)
+  fetch("http://localhost:4000/api/temporal/start", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      id: cardId,
+      url: body.url ?? null,
+      title: body.title ?? null,
+      text: body.text ?? null,
+      type,
+    }),
+  }).catch(() => {});
 
   return json({ id: cardId, status: "enriching" });
 }
