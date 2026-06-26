@@ -1,57 +1,43 @@
-# Specs: MyMind Clone Architecture
+# Specs: Multi-Frontend Unified Architecture (MyMind Clone)
 
 ## 1. Objective
-Build an AI-powered visual knowledge manager (a "MyMind clone") within the `apps/nuxt-app` directory of this monorepo. The application will serve as a self-hosted, personal-first thinking tool, moving away from managed services like Supabase/Pinecone to an owned **SurrealDB** instance. It will leverage **Temporal** for robust background processing, **UnoCSS** for highly portable design tokens, and **GSAP** for premium masonry and loading animations.
+Establish a **unified, headless backend architecture** that allows multiple distinct frontends (Redwood, Nuxt, Next.js) to display and contribute to the exact same dataset. This solves the fragmented multi-repo problem and ensures that any client can seamlessly save a card, view the graph, and interact with the AI without duplicating backend logic.
 
-## 2. Core Stack & Systems
+## 2. The Unified Core (Data & Orchestration)
 
-- **Frontend Application:** Nuxt 4 (`apps/nuxt-app`).
-- **Data Layer:** **SurrealDB** as the single source of truth. It will store documents (cards/spaces), handle native `RELATE` graph edges, and manage HNSW vector indexes for semantic search. We will interact with it via the SurrealDB JS SDK and `Effect.ts` for typed, reliable IO.
-- **Styling System:** **UnoCSS** with a unified preset. Rather than using Tailwind + CVA, all design tokens, variants, and utilities will be baked into a universal UnoCSS preset. This ensures maximum portability across the monorepo and enforces a strict, unified design system.
-- **Animations:** **GSAP** `step` functions and timeline orchestration will be used for all complex transitions, specifically the loading states and the dynamic masonry grid layout.
-- **Orchestration:** **Temporal.io** will handle all asynchronous workflows. When a user saves a link or uploads an image, Temporal workflows will orchestrate the metadata extraction, OCR, and AI enrichment reliably in the background.
-- **AI Backbone:** **NVIDIA NIM** (`moonshotai/kimi-k2.6` or similar) will handle text enrichment, auto-tagging, and generating embeddings to be stored directly in SurrealDB.
+### A. Centralized Data Layer (Cloud SurrealDB)
+- **Single Source of Truth:** All frontends will connect to the same **Surreal Cloud** instance. 
+- **Universal Schema:** The SurrealDB schema (Cards, Spaces, Tags, and `RELATE` edges) is the universal contract. No frontend owns the database; they are all just clients.
+- **HNSW Vector Index:** The embeddings live here, allowing any frontend to perform semantic "find similar" and graph queries identically.
 
-## 3. Key Capabilities
+### B. Shared Async Kernel (Temporal.io)
+We must use **Temporal.io** properly by decoupling the workers from the frontends.
+- **The Worker Package:** We will create a shared standalone Node/Bun service (e.g., `packages/temporal-worker`) that runs the Temporal workers.
+- **Single Implementation:** This worker is the *only* place where NVIDIA NIM is called for text enrichment, OCR, and embedding generation.
+- **Client-Only Frontends:** The Nuxt, Next.js, and Redwood applications will only use the `@temporalio/client` to **kick off** workflows. They will not execute the activities. This ensures the heavy AI lifting is identical regardless of which app the user saves a link from.
 
-### `surreal-data-layer`
-- Define a strict schema in SurrealDB for `cards`, `spaces`, and `tags`.
-- Implement `RELATE` edges to connect related thoughts dynamically.
-- Setup the HNSW vector index on the `cards.embedding` field for similarity search.
+## 3. Frontend Ecosystem
 
-### `temporal-orchestration`
-- Implement Temporal workflows for processing new assets (extracting OG tags, generating summaries via NIM, and generating embeddings).
-- Ensure retries, typed errors, and resource safety via `Effect.ts` integrated with Temporal activities.
+1. **`apps/next-app` (Canonical Web):** The primary Vercel-hosted web interface.
+2. **`apps/nuxt-app` (Experimental/Desktop):** A Carbon Vue / Xerox-PARC styled desktop PWA experiment with native-feeling offline capabilities.
+3. **`apps/redwood-app` (Dashboard/Admin):** A Laravel/Inertia or RedwoodJS dashboard for heavy data management and curation.
 
-### `unocss-ui-system`
-- Create a `preset.ts` for UnoCSS that defines the Xerox-PARC / early-GUI aesthetic tokens (colors, typography, spacing).
-- Replace any existing `@nuxt/ui` or Tailwind implementations in `apps/nuxt-app` with pure UnoCSS classes governed by the preset.
+*All three apps will share the same `.env` credentials for SurrealDB and Temporal.*
 
-### `gsap-motion`
-- Implement a custom masonry layout engine that calculates positions and animates them using GSAP.
-- Use GSAP `step` functions for indexing/loading animations to give a mechanical, premium feel.
+## 4. Key Capabilities & Proper Temporal Usage
 
-### `semantic-discovery`
-- Build a vector search endpoint using SurrealDB's vector search capabilities.
-- Implement "Find Similar" and "Chat with your mind" (RAG) features utilizing the NIM embeddings.
+### `shared-temporal-workflows`
+- **Workflow:** `ProcessNewCardWorkflow`
+- **Activities:** `scrapeMetadata`, `generateEmbeddings`, `extractTags`
+- **Execution:** Frontends insert a partial row into SurrealDB, then trigger `ProcessNewCardWorkflow(cardId)`. The Temporal worker picks it up, runs the NIM activities, and updates the SurrealDB row directly. Frontends listen for SurrealDB realtime updates to see the enriched data.
 
-### `agentic-mcp`
-- Expose the knowledge base via a Model Context Protocol (MCP) server so external AI clients can read/write cards, perform semantic searches, and query the graph.
+### `universal-design-tokens`
+- To maintain visual consistency across frameworks, core design variables (colors, spacing, Xerox-PARC aesthetics) will be defined in a shared `packages/design-system` (using UnoCSS presets or raw CSS variables) that all three apps import.
 
-## 4. Commands & Workflows
-```bash
-# Start the Nuxt app in dev mode (from monorepo root)
-turbo run dev --filter=nuxt-app
-
-# Start the Temporal worker
-turbo run start:worker --filter=nuxt-app
-
-# Run UnoCSS watcher (if running standalone)
-npx unocss "apps/nuxt-app/**/*.vue" -c apps/nuxt-app/uno.config.ts -w
-```
+### `cross-client-graph`
+- The 2D/3D knowledge graph (which was perfected in previous iterations using Three.js + GLSL) will be extracted into a framework-agnostic Web Component or shared package, so Nuxt and Next can both render the exact same rich visualizer using the SurrealDB `RELATE` edges.
 
 ## 5. Boundaries & Constraints
-- **Always do:** Use `Effect.ts` for any interactions with SurrealDB or external APIs (NIM) to guarantee type safety and error handling.
-- **Always do:** Rely on the UnoCSS preset for styling. Do not use inline styles or raw CSS files for visual tokens.
-- **Ask first:** Before introducing new database tables/collections, ensure they fit the graph/document model in SurrealDB.
-- **Never do:** Use keyword-only (`ilike`) search for the main discovery experience—always default to the HNSW vector index.
+- **Never do:** Never write scraping or embedding generation logic inside the Next/Nuxt/Redwood API routes. This logic strictly belongs in the Temporal Worker.
+- **Always do:** Frontends must only interact with Temporal via the Client SDK to signal intents (`startWorkflow`).
+- **Always do:** Rely on SurrealDB's realtime capabilities (Live Queries) to push the finished Temporal job data back to the UI, instead of polling.

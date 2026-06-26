@@ -1,33 +1,31 @@
-# Tasks: MyMind Clone Architecture
+# Tasks: Multi-Frontend Unified Architecture
 
-## Phase 1: Infrastructure & Data Layer
-- [ ] **Task 1: Setup SurrealDB & Effect.ts plumbing**
-  - **Goal:** Establish connection to SurrealDB using `Effect.ts` typed IO.
-  - **Files:** `apps/nuxt-app/server/utils/db.ts`
-- [ ] **Task 2: Define SurrealDB Schema**
-  - **Goal:** Write and run initialization queries for `cards` (with HNSW index), `spaces`, and relations.
-  - **Files:** `apps/nuxt-app/server/db/schema.surql`
+## Phase 1: Shared Core & Temporal Worker Setup
+- [ ] **Task 1: Scaffold `packages/temporal-worker`**
+  - **Goal:** Create a standalone Node/Bun package in the monorepo to house the Temporal worker.
+  - **Files:** `packages/temporal-worker/package.json`, `packages/temporal-worker/src/worker.ts`
+- [ ] **Task 2: Implement Core Activities**
+  - **Goal:** Port the NVIDIA NIM and metadata extraction logic into the new shared worker.
+  - **Files:** `packages/temporal-worker/src/activities/enrich.ts`, `packages/temporal-worker/src/activities/embed.ts`
+- [ ] **Task 3: Shared SurrealDB Client**
+  - **Goal:** Create a `packages/db` or shared configuration so all apps and the worker use the same `Effect.ts` Surreal connection to the Cloud DB.
+  - **Files:** `packages/db/src/client.ts`, `packages/db/src/schema.surql`
 
-## Phase 2: Design System & UI Foundation
-- [ ] **Task 3: Configure UnoCSS Presets**
-  - **Goal:** Build the UnoCSS preset with the Xerox-PARC tokens and replace any existing styling setups.
-  - **Files:** `apps/nuxt-app/uno.config.ts`, `apps/nuxt-app/assets/css/main.css`
-- [ ] **Task 4: Build GSAP Masonry Grid**
-  - **Goal:** Create the core masonry layout component with GSAP entrance staggering and step animations.
-  - **Files:** `apps/nuxt-app/components/MasonryGrid.vue`, `apps/nuxt-app/components/CardItem.vue`
+## Phase 2: Frontend Integrations
+- [ ] **Task 4: Next.js Client Integration**
+  - **Goal:** Refactor `apps/next-app` to save directly to Surreal Cloud and kick off the Temporal workflow using `@temporalio/client`.
+  - **Files:** `apps/next-app/app/api/cards/route.ts`
+- [ ] **Task 5: Nuxt Client Integration**
+  - **Goal:** Ensure `apps/nuxt-app` connects to the exact same Surreal Cloud URL and triggers the exact same Temporal workflow.
+  - **Files:** `apps/nuxt-app/server/api/save.post.ts`
+- [ ] **Task 6: Realtime UI Subscriptions**
+  - **Goal:** Implement SurrealDB Live Queries in both frontends so the UI updates automatically when the Temporal worker finishes processing a card.
+  - **Files:** Frontend Pinia/Zustand stores or composables.
 
-## Phase 3: Orchestration & AI
-- [ ] **Task 5: Setup Temporal Worker & Workflows**
-  - **Goal:** Initialize Temporal client in Nuxt and setup a standalone worker to handle background jobs.
-  - **Files:** `apps/nuxt-app/temporal/worker.ts`, `apps/nuxt-app/temporal/workflows.ts`
-- [ ] **Task 6: NVIDIA NIM Activities**
-  - **Goal:** Write Temporal activities that call the NIM APIs for text enrichment and embedding generation.
-  - **Files:** `apps/nuxt-app/temporal/activities.ts`
-
-## Phase 4: Integration
-- [ ] **Task 7: Connect UI to Server API**
-  - **Goal:** Wire up the frontend "Save" action to the server API, which triggers the Temporal workflow and returns optimistic UI updates.
-  - **Files:** `apps/nuxt-app/server/api/cards/create.post.ts`, `apps/nuxt-app/stores/cards.ts`
-- [ ] **Task 8: Semantic Discovery Endpoint**
-  - **Goal:** Create the vector search API endpoint that queries the SurrealDB HNSW index.
-  - **Files:** `apps/nuxt-app/server/api/cards/search.post.ts`, `apps/nuxt-app/pages/index.vue`
+## Phase 3: Shared Visuals
+- [ ] **Task 7: Unified UnoCSS Preset**
+  - **Goal:** Extract the design tokens into `packages/ui` so both frontends look identical.
+  - **Files:** `packages/ui/uno-preset.ts`
+- [ ] **Task 8: Port 3D Graph Component**
+  - **Goal:** Extract the Three.js GLSL graph from the old Laravel/Redwood repo into a framework-agnostic package.
+  - **Files:** `packages/graph-visualizer/src/index.ts`
