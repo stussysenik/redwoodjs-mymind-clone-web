@@ -52,10 +52,10 @@ export default defineEventHandler(async (event) => {
     const connection = await Connection.connect({ address })
     const client = new Client({ connection })
     
-    await client.workflow.start('processCardWorkflow', {
-      taskQueue: 'mymind-queue',
+    await client.workflow.start('ProcessNewCardWorkflow', {
+      taskQueue: process.env.TEMPORAL_TASK_QUEUE ?? 'mymind-queue',
       workflowId: `enrich-card-${card.id}-${Date.now()}`,
-      args: [card.id, { url: body.url, title: body.title, text: body.text, type }],
+      args: [{ id: card.id, url: body.url, title: body.title, text: body.text, type }],
     })
   } catch (err) {
     console.error('Failed to dispatch Temporal workflow:', err)
