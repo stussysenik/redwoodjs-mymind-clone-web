@@ -6,6 +6,7 @@ allowBuilds:
   workerd: true
   unrs-resolver: true
   '@parcel/watcher': true
+  vue-demi: true
 minimumReleaseAgeExclude:
   - rwsdk@1.4.1
 packages:

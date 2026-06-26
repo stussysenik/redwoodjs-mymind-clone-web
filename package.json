@@ -14,5 +14,12 @@
   },
   "dependencies": {
     "convex": "^1.42.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "vue-demi",
+      "sharp",
+      "unrs-resolver"
+    ]
   }
 }
