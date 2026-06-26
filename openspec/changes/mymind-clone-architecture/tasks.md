@@ -22,10 +22,29 @@
   - **Goal:** Implement SurrealDB Live Queries in both frontends so the UI updates automatically when the Temporal worker finishes processing a card.
   - **Files:** Frontend Pinia/Zustand stores or composables.
 
-## Phase 3: Shared Visuals
-- [ ] **Task 7: Unified UnoCSS Preset**
-  - **Goal:** Extract the design tokens into `packages/ui` so both frontends look identical.
+## Phase 3: Shared UI Package & UnoCSS Migration
+- [ ] **Task 7: Scaffold `packages/ui` (cargo-together components)**
+  - **Goal:** Create the shared, Redwood-convention component package that all three apps import.
+  - **Files:** `packages/ui/package.json`, `packages/ui/src/index.ts`, `packages/ui/src/Card.*`
+- [ ] **Task 8: Author the shared UnoCSS preset**
+  - **Goal:** Define Xerox-PARC tokens + variant shortcuts (`btn-*`, `card-*`) that replace CVA.
   - **Files:** `packages/ui/uno-preset.ts`
-- [ ] **Task 8: Port 3D Graph Component**
+- [ ] **Task 9: Migrate apps off Tailwind/CVA → UnoCSS**
+  - **Goal:** Remove `tailwindcss`, `@tailwindcss/postcss`, and `class-variance-authority`; wire each app to the shared preset.
+  - **Files:** `apps/*/uno.config.ts`, `apps/*/package.json`
+
+## Phase 4: XState Frontend Orchestration
+- [ ] **Task 10: Define `cardMachine`**
+  - **Goal:** Model idle → saving → enriching (scraping/embedding/tagging) → enriched|failed as the single source of UI truth.
+  - **Files:** `packages/ui/src/machines/cardMachine.ts`
+- [ ] **Task 11: Bind machine to GSAP `LoadingSteps`**
+  - **Goal:** Map each enriching sub-state to `currentStep`; animate only on real transitions.
+  - **Files:** `apps/redwood-app/src/app/components/LoadingSteps.ts`, shared adapter
+- [ ] **Task 12: Feed SurrealDB live events into the machine**
+  - **Goal:** Send `CARD_ENRICHED`/`CARD_FAILED` from Live Queries; reach `enriched` only on confirmed events.
+  - **Files:** Frontend stores/composables
+
+## Phase 5: Shared Visuals
+- [ ] **Task 13: Port 3D Graph Component**
   - **Goal:** Extract the Three.js GLSL graph from the old Laravel/Redwood repo into a framework-agnostic package.
   - **Files:** `packages/graph-visualizer/src/index.ts`

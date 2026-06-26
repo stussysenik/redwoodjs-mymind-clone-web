@@ -14,10 +14,16 @@ The system consists of a Nuxt 4 frontend serving as a desktop-class PWA, communi
    - `activities/embedding.ts`: Calls NIM embedding model to generate vectors for cards.
    - `workflows/process_card.ts`: Orchestrates enrichment -> embedding -> SurrealDB update.
 
-3. **UI & Styling System (`uno.config.ts` & Vue Components)**
-   - Custom UnoCSS preset encapsulating Xerox-PARC aesthetic tokens.
-   - GSAP animation directives (e.g., `v-gsap-step`) for loading state micro-interactions.
-   - Vue components for the Masonry Grid, computing layout dynamically and staggering GSAP entrances.
+3. **Shared UI Package (`packages/ui`)**
+   - Co-located, Redwood-convention components consumed by all three apps ("cargo together") — the masonry card lives here once, not per app.
+   - Ships `uno-preset.ts`: the Xerox-PARC tokens + variant shortcuts (`btn-*`, `card-*`) that replace `class-variance-authority`.
+   - UnoCSS is the only styling engine; Tailwind and CVA are removed from every app.
+
+4. **XState Orchestration Layer (`packages/ui/machines` or per-app store)**
+   - `cardMachine`: idle → saving → enriching (scraping/embedding/tagging sub-states) → enriched | failed.
+   - The deterministic frontend mirror of Temporal: the machine's state value is the single source of UI truth (no `isLoading` booleans).
+   - Drives the GSAP `LoadingSteps` component by mapping each sub-state to a `currentStep` index.
+   - SurrealDB Live Query updates are fed in as machine events (`CARD_ENRICHED`, `CARD_FAILED`); the machine reaches `enriched` only on a confirmed live event, never by polling or optimism.
 
 ## Data Models (SurrealDB Schema concept)
 ```surql

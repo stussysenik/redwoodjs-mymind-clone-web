@@ -31,8 +31,13 @@ We must use **Temporal.io** properly by decoupling the workers from the frontend
 - **Activities:** `scrapeMetadata`, `generateEmbeddings`, `extractTags`
 - **Execution:** Frontends insert a partial row into SurrealDB, then trigger `ProcessNewCardWorkflow(cardId)`. The Temporal worker picks it up, runs the NIM activities, and updates the SurrealDB row directly. Frontends listen for SurrealDB realtime updates to see the enriched data.
 
-### `universal-design-tokens`
-- To maintain visual consistency across frameworks, core design variables (colors, spacing, Xerox-PARC aesthetics) will be defined in a shared `packages/design-system` (using UnoCSS presets or raw CSS variables) that all three apps import.
+### `unocss-design-system`
+- **UnoCSS is the only CSS engine.** Tailwind and `class-variance-authority` are removed. A shared preset (`packages/ui/uno-preset.ts`) owns the Xerox-PARC tokens, and component variants are UnoCSS shortcuts — not CVA.
+- Components are co-located in one Redwood-convention shared package that ships its preset alongside it ("cargo together"), consumed by all three apps.
+
+### `xstate-ui-orchestration`
+- **XState is the deterministic frontend mirror of Temporal.** The card lifecycle (idle → saving → enriching → enriched|failed) is one machine that is the single source of UI truth — no ad-hoc `isLoading` booleans.
+- The machine drives the GSAP loading steps deterministically and reaches `enriched` only on a confirmed SurrealDB Live Query event, never by polling or optimism.
 
 ### `cross-client-graph`
 - The 2D/3D knowledge graph (which was perfected in previous iterations using Three.js + GLSL) will be extracted into a framework-agnostic Web Component or shared package, so Nuxt and Next can both render the exact same rich visualizer using the SurrealDB `RELATE` edges.

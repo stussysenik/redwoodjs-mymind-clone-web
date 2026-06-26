@@ -3,27 +3,25 @@
 ## Objective
 Build a "MyMind clone" – a highly visual, masonry-style bookmarking and asset management tool. It should allow users to save links, images, and notes, and view them in a dynamic, responsive grid.
 
-## Assumptions & Tech Stack Decisions
-Based on the project's monorepo setup, we are proceeding with the following architecture:
+## Tech Stack Decisions (Locked)
+Multiple frontends (Redwood, Nuxt, Next) are clients of one shared headless core. The locked stack:
 
-1. **Frontend App**: `apps/next-app`
-   - We will use the Next.js app as the primary web client for the MyMind clone. (If `nuxt-app` or `redwood-app` is preferred, please update this section).
-2. **Styling**: `UnoCSS` (with unified presets)
-   - Instead of CVA, we will build a universal UnoCSS preset. This ensures our design system tokens are completely portable and can be shared across Next.js, Nuxt.js, and RedwoodJS if needed in the future.
-3. **Animations**: `GSAP`
-   - We will use GSAP's `step` functions and timeline orchestration to handle the complex loading states and masonry grid transitions (giving it that premium, dynamic "MyMind" feel).
-4. **Backend/Database**: `Convex Cloud`
-   - Convex will serve as the real-time database to sync items (bookmarks, notes, images) instantly to the client.
-5. **Workflows**: `Temporal.io`
-   - Temporal will handle asynchronous background tasks:
-     - Scraping metadata from saved URLs.
-     - Performing OCR or AI auto-tagging on uploaded images.
-
-## Open Questions for the User
-Please review the above decisions. If you agree, mark this proposal as approved. If you want to change any of the assumptions (e.g., switch the frontend to Nuxt, or use CVA instead of pure UnoCSS presets), please edit this document.
+1. **Frontends**: `apps/redwood-app`, `apps/nuxt-app`, `apps/next-app`
+   - All three are thin clients of the same Surreal Cloud + Temporal core. Redwood is the canonical reference for component conventions; the masonry/card UI is shared, not duplicated per app.
+2. **Database**: **Cloud SurrealDB** (single source of truth)
+   - Documents, `RELATE` graph edges, and the HNSW vector index live here. Convex is **not** used. Server IO is wrapped in `Effect.ts`. Cloud first; self-host later once mature.
+3. **Async Orchestration**: **Temporal.io** (deterministic backend)
+   - A standalone worker is the only place URL scraping, NVIDIA NIM enrichment, and embedding generation run. Frontends only `startWorkflow` via the client SDK.
+4. **Frontend Orchestration**: **XState** (deterministic frontend)
+   - The card lifecycle (idle → saving → enriching → enriched/failed) is one state machine — the frontend counterpart to Temporal. It drives the GSAP loading steps and consumes SurrealDB live events.
+5. **Styling**: **UnoCSS with presets** (the only CSS engine)
+   - A shared preset owns the Xerox-PARC design tokens. Variants are UnoCSS shortcuts, not CVA. Tailwind and `class-variance-authority` are removed. Components are co-located in one shared package that ships its preset alongside it ("cargo together").
+6. **Animations**: **GSAP**
+   - GSAP `step` functions and timelines render loading states and masonry transitions, advanced only by real XState transitions.
 
 ## Success Criteria
-- [ ] Next.js app is configured with Convex Cloud.
-- [ ] UnoCSS preset is defined and applied.
-- [ ] A basic GSAP-animated masonry grid is rendering mocked data.
-- [ ] Temporal is wired up to receive background jobs from the Next.js app.
+- [ ] All frontends connect to the same Surreal Cloud instance and trigger the same Temporal workflow.
+- [ ] A shared UnoCSS preset is the only styling engine; no Tailwind/CVA remains in any app.
+- [ ] The card lifecycle is an XState machine that drives the GSAP loading steps.
+- [ ] A GSAP-animated masonry grid renders shared cards from SurrealDB live queries.
+- [ ] Temporal worker enriches cards and writes back; UI updates via live events, not polling.
