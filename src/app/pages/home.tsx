@@ -1,6 +1,11 @@
-import { Welcome } from "./welcome.js";
+import { NavBar } from "@/app/components/NavBar";
+import { Feed } from "@/app/components/Feed";
 
 export const Home = () => {
-  // _Feel free to delete this element and its import_
-  return <Welcome />;
+  return (
+    <div style={{ minHeight: "100vh", background: "#fafafa" }}>
+      <NavBar active="home" />
+      <Feed />
+    </div>
+  );
 };
