@@ -35,6 +35,8 @@ export default defineNuxtConfig({
     public: {
       supabaseUrl: process.env.SUPABASE_URL || '',
       supabaseAnonKey: process.env.SUPABASE_ANON_KEY || '',
+      // Browser-side SurrealDB Live Query endpoint (see useCardLiveQuery).
+      surrealUrl: process.env.NUXT_PUBLIC_SURREAL_URL || process.env.SURREAL_URL || '',
     },
   },
 

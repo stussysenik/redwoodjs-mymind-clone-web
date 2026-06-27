@@ -1,0 +1,14 @@
+#V2
+INFO FOR DB;
+SELECT count() FROM card GROUP ALL;
+SELECT id, type, title FROM card LIMIT 3;
+INFO FOR TABLE card;
+SELECT count() FROM card WHERE deleted_at IS NONE AND archived_at IS NONE GROUP ALL;
+SELECT count() FROM card GROUP ALL;
+SELECT count() FROM card WHERE deleted_at IS NONE AND archived_at IS NONE GROUP ALL;
+SELECT count() FROM card WHERE archived_at IS NOT NONE GROUP ALL;
+SELECT count() FROM card WHERE deleted_at IS NOT NONE GROUP ALL;
+SELECT count() FROM card GROUP ALL;
+SELECT count() FROM card WHERE deleted_at IS NONE AND archived_at IS NONE GROUP ALL;
+SELECT count() FROM card WHERE archived_at IS NOT NONE GROUP ALL;
+SELECT count() FROM card WHERE deleted_at IS NOT NONE GROUP ALL;

@@ -10,7 +10,7 @@
   "private": true,
   "scripts": {
     "build": "vite build",
-    "dev": "vite dev",
+    "dev": "vite dev --port 3300",
     "dev:temporal-worker": "npx tsx src/temporal/worker.ts",
     "dev:temporal-server": "npx tsx src/temporal/server.ts",
     "dev:init": "rw-scripts dev-init",

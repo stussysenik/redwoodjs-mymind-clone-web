@@ -1,5 +1,4 @@
 import type { SaveCardRequest, SaveCardResponse, CardType } from '~/types'
-import { Connection, Client } from '@temporalio/client'
 import { enrichCard } from '../utils/nim'
 import { getCardRepo } from '../utils/cardRepo'
 
@@ -48,6 +47,14 @@ export default defineEventHandler(async (event) => {
 
   // Background enrichment — resilient via Temporal.io Workflow
   try {
+    // Lazy CJS import via a variable specifier: @temporalio/client is pure
+    // CommonJS. If the bundler can statically see the specifier it pre-traces the
+    // package's extensionless internal modules into Nitro's ESM dev entry, which
+    // the Node ESM loader rejects (async-completion-client) and 500s every route.
+    // A non-literal specifier escapes static analysis → resolved by Node at
+    // runtime via CJS interop. Keeps the read path completely free of Temporal.
+    const temporalClient = '@temporalio/client'
+    const { Connection, Client } = await import(/* @vite-ignore */ temporalClient)
     const address = process.env.TEMPORAL_ADDRESS || 'localhost:7233'
     const connection = await Connection.connect({ address })
     const client = new Client({ connection })
