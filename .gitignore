@@ -53,6 +53,9 @@ dist
 .env.test.local
 .env.production.local
 
+# .env.local is committed AES-encrypted via git-crypt (see .gitattributes)
+!.env.local
+
 # Vite cache
 .vite
 
