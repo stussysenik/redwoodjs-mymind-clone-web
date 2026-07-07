@@ -1,4 +1,12 @@
-export function NavBar({ active }: { active: "home" | "graph" }) {
+export function NavBar({
+  active,
+  quarantinedCount,
+  isOwner,
+}: {
+  active: "home" | "graph";
+  quarantinedCount?: number;
+  isOwner?: boolean;
+}) {
   const linkStyle = (isActive: boolean): React.CSSProperties => ({
     fontSize: 13,
     fontWeight: isActive ? 600 : 500,
@@ -38,13 +46,45 @@ export function NavBar({ active }: { active: "home" | "graph" }) {
       >
         my<span style={{ color: "#a3a3a3", fontWeight: 500 }}>mind</span>
       </a>
-      <nav style={{ display: "flex", gap: 8 }}>
+      <nav style={{ display: "flex", gap: 8, alignItems: "center" }}>
         <a href="/" style={linkStyle(active === "home")}>
           Feed
         </a>
         <a href="/graph" style={linkStyle(active === "graph")}>
           Graph
         </a>
+        {isOwner && typeof quarantinedCount === "number" && (
+          <a
+            href="/?attention=1"
+            style={{
+              ...linkStyle(false),
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+            }}
+          >
+            Needs attention
+            {quarantinedCount > 0 && (
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  minWidth: 18,
+                  height: 18,
+                  padding: "0 5px",
+                  fontSize: 11,
+                  fontWeight: 700,
+                  color: "#fff",
+                  background: quarantinedCount > 0 ? "#ef4444" : "transparent",
+                  borderRadius: 9999,
+                }}
+              >
+                {quarantinedCount}
+              </span>
+            )}
+          </a>
+        )}
       </nav>
     </header>
   );

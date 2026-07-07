@@ -4,12 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import type { GraphData, GraphNode } from "@/types";
 import { GraphCanvas2D } from "./GraphCanvas2D";
 import { TYPE_COLORS } from "./useForceGraph";
+import { NavBar } from "./NavBar";
+
+function isOwner(): boolean {
+  if (typeof document === "undefined") return false;
+  return document.cookie.includes("mymind_jwt=");
+}
 
 export function GraphView() {
   const [data, setData] = useState<GraphData | null>(null);
   const [selected, setSelected] = useState<GraphNode | null>(null);
   const [size, setSize] = useState({ w: 800, h: 600 });
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const owner = isOwner();
 
   useEffect(() => {
     fetch("/api/graph")
@@ -30,11 +37,18 @@ export function GraphView() {
   }, [data]);
 
   if (!data) {
-    return <p style={{ color: "#a3a3a3", fontSize: 14, padding: 20 }}>Building your knowledge graph…</p>;
+    return (
+      <div style={{ minHeight: "100vh", background: "#fafafa" }}>
+        <NavBar active="graph" isOwner={owner} />
+        <p style={{ color: "#a3a3a3", fontSize: 14, padding: 20 }}>Building your knowledge graph…</p>
+      </div>
+    );
   }
 
   return (
-    <div style={{ maxWidth: 1400, margin: "0 auto", padding: "16px 20px" }}>
+    <div style={{ minHeight: "100vh", background: "#fafafa" }}>
+      <NavBar active="graph" isOwner={owner} />
+      <div style={{ maxWidth: 1400, margin: "0 auto", padding: "16px 20px" }}>
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 12 }}>
         <Stat label="Cards" value={data.stats.total} />
         <Stat label="Connections" value={data.edges.length} />
@@ -134,6 +148,7 @@ export function GraphView() {
           </div>
         )}
       </div>
+    </div>
     </div>
   );
 }

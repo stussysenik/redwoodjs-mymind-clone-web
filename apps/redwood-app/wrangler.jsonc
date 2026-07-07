@@ -1,29 +1,12 @@
 {
-  // Schema reference for wrangler configuration
   "$schema": "node_modules/wrangler/config-schema.json",
-
-  // Name of your worker
-  "name": "__change_me__",
-
-  // Entry point for your worker
+  "name": "build-your-own-algorithm",
   "main": "src/worker.tsx",
-
-  // Compatibility settings
   "compatibility_date": "2025-08-21",
   "compatibility_flags": ["nodejs_compat"],
-
-  // Assets configuration
-  "assets": {
-    "binding": "ASSETS"
-  },
-
-  // Observability settings
-  "observability": {
-    "enabled": true
-  },
-
-  // Environment variables
+  "assets": { "binding": "ASSETS" },
+  "observability": { "enabled": true },
   "vars": {
-    // Add your environment variables here
+    "MYMIND_API_URL": "https://api.178.105.136.131.sslip.io"
   }
 }
