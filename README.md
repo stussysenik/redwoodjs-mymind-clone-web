@@ -1,64 +1,31 @@
 # MyMind Clone
 
-## Data backend
-This repo's apps (`next-app`, `nuxt-app`, `redwood-app`) do not talk to the
-database directly. All card, search, and graph data is owned by the shared
-**`mymind-api`** service ([github.com/stussysenik/mymind-api](https://github.com/stussysenik/mymind-api)) —
-the single data source for every mymind stack repo.
+Three frontend apps share one API service and none of them owns a database.
 
-TypeScript apps consume it through the **Eden** typed client:
+**Reviewed 2026-11-27** · 2026-06-26 → 2026-07-07 · 15 commits
 
-```ts
-import { createClient } from '@mymind/api/client'
+- **What it is** — A MyMind-style memory board with next-app, nuxt-app and redwood-app frontends over the shared mymind-api.
+- **Focus** — Keeping three framework stacks in lockstep by barring each from card, search and graph storage.
+- **Learning outcome** — Wire a TypeScript app through an Eden typed client and run the Temporal worker that feeds it.
+- **Innovation** — Every view goes through the Eden client and a SurrealDB Bearer JWT, so no frontend can grow its own competing schema.
+- **Build** — 11 days, 15 commits
 
-const api = createClient(process.env.MYMIND_API_URL!, jwt)
-const { data } = await api.v1.cards.get({ query: { view: 'active' } })
-```
+## Screenshots / evidence
 
-Requests are authenticated with a native SurrealDB JWT sent as
-`Authorization: Bearer <jwt>`. The full contract is the Eden client plus the
-OpenAPI document at `mymind-api`'s `/openapi/json`.
+No captured visual surface — the repo commits no screenshots; data lives in the sibling mymind-api service.
 
-## Requirements
-- Node.js & `npm`
-- [Temporal CLI](https://learn.temporal.io/getting_started/typescript/dev_environment/)
+## Run
 
-## Environment Variables
-Create a `.env` file at the root:
-```env
-SUPABASE_URL=...
-SUPABASE_SERVICE_ROLE_KEY=...
-ZHIPU_API_KEY=...
-```
-
-## Local Development
-
-Run the following processes concurrently in separate terminal tabs:
-
-**Tab 1: Temporal Server**
 ```shell
 temporal server start-dev
-```
-
-**Tab 2: Temporal Worker**
-```shell
 npm run dev:temporal-worker
-```
-
-**Tab 3: Temporal HTTP Trigger**
-```shell
 npm run dev:temporal-server
-```
-
-**Tab 4: Web Application**
-```shell
 npm run dev
-```
-
-Open `http://localhost:5173/` in your browser.
-
-## Deployment
-```shell
 npm run release
 ```
-*Note: Deploy `src/temporal/worker.ts` and `server.ts` to a Node environment (Render/Railway/AWS).*
+
+## Details
+
+- Open http://localhost:5173/ after all four tabs are running.
+- The full API contract is the Eden client plus the OpenAPI document at mymind-api's `/openapi/json`.
+- Deployed Temporal workers and the HTTP trigger need a Node host such as Render, Railway or AWS.
